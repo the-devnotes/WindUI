@@ -146,13 +146,16 @@ function OpenButton.New(Window)
     
     
     
-    function OpenButtonMain:SetIcon(newIcon)
+    local currentIconSize = 22
+    function OpenButtonMain:SetIcon(newIcon, iconSize)
         if Icon then
             Icon:Destroy()
         end
+        if iconSize then currentIconSize = iconSize end
         if newIcon then
+            local resolved = tonumber(newIcon) and ("rbxassetid://" .. tostring(newIcon)) or newIcon
             Icon = Creator.Image(
-                newIcon,
+                resolved,
                 Window.Title,
                 0,
                 Window.Folder,
@@ -160,7 +163,7 @@ function OpenButton.New(Window)
                 true,
                 Window.IconThemed
             )
-            Icon.Size = UDim2.new(0,22,0,22)
+            Icon.Size = UDim2.new(0, currentIconSize, 0, currentIconSize)
             Icon.LayoutOrder = -1
             Icon.Parent = OpenButtonMain.Button.TextButton
         end
@@ -201,6 +204,7 @@ function OpenButton.New(Window)
         local OpenButtonModule = {
             Title = OpenButtonConfig.Title,
             Icon = OpenButtonConfig.Icon,
+            IconSize = OpenButtonConfig.IconSize,
             Enabled = OpenButtonConfig.Enabled,
             Position = OpenButtonConfig.Position,
             OnlyIcon = OpenButtonConfig.OnlyIcon or false,
@@ -227,12 +231,15 @@ function OpenButton.New(Window)
         
         
         if OpenButtonModule.Draggable == false and Drag and Divider then
-            Drag.Visible = OpenButtonModule.Draggable
-            Divider.Visible = OpenButtonModule.Draggable
+            Drag.Visible = false
+            Divider.Visible = false
             
             if DragModule then
-                DragModule:Set(OpenButtonModule.Draggable)
+                DragModule:Set(false)
             end
+        elseif OpenButtonConfig.HideDragIcon == true and Drag and Divider then
+            Drag.Visible = false
+            Divider.Visible = false
         end
         
         if OpenButtonModule.Position and Container then
@@ -262,12 +269,22 @@ function OpenButton.New(Window)
             end
         end
         
-        if OpenButtonModule.Icon then
-            OpenButtonMain:SetIcon(OpenButtonModule.Icon)
+        if OpenButtonModule.Icon or OpenButtonModule.IconSize then
+            OpenButtonMain:SetIcon(OpenButtonModule.Icon or Window.Icon, OpenButtonModule.IconSize)
         end
 
-        Button.UIStroke.UIGradient.Color = OpenButtonModule.Color
-        if Glow then
+        if typeof(OpenButtonConfig.Color) == "Color3" then
+            if Button.UIStroke:FindFirstChildOfClass("UIGradient") then
+                Button.UIStroke:FindFirstChildOfClass("UIGradient").Enabled = false
+            end
+            Button.UIStroke.Color = OpenButtonConfig.Color
+        else
+            if Button.UIStroke:FindFirstChildOfClass("UIGradient") then
+                Button.UIStroke:FindFirstChildOfClass("UIGradient").Enabled = true
+                Button.UIStroke.UIGradient.Color = OpenButtonModule.Color
+            end
+        end
+        if Glow and typeof(OpenButtonConfig.Color) ~= "Color3" then
             Glow.UIGradient.Color = OpenButtonModule.Color
         end
 
